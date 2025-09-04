@@ -1,11 +1,15 @@
-plugins {
-    alias(libs.plugins.android.application)
+import java.util.Properties
+import java.io.FileInputStream
+
+val props = Properties().apply {
+    load(FileInputStream(rootProject.file("local.properties")))
 }
+
+plugins { alias(libs.plugins.android.application) }
 
 android {
     namespace = "com.example.searchaddressexample"
     compileSdk = 36
-
     defaultConfig {
         applicationId = "com.example.searchaddressexample"
         minSdk = 24
@@ -13,18 +17,14 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // BuildConfig로 주입
+        buildConfigField(
+            "String",
+            "KAKAO_MAP_KEY",
+            "\"${props.getProperty("KAKAO_MAP_KEY")}\""
+        )
     }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -32,12 +32,10 @@ android {
 }
 
 dependencies {
-
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.ext.junit)
-    androidTestImplementation(libs.espresso.core)
+
+    implementation("com.kakao.maps.open:android:2.12.8")
 }
